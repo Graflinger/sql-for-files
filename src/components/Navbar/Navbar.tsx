@@ -1,8 +1,11 @@
 import { useState } from "react";
+import type { MouseEvent } from "react";
+
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { useTheme } from "../../contexts/ThemeContextDef";
 import { useLearnSQL } from "../../contexts/LearnSQLContext";
+import { buildFeedbackMailto, getClientDiagnostics } from "../../utils/feedback";
 
 /**
  * Navbar Component
@@ -38,6 +41,15 @@ export default function Navbar() {
       openPanel();
       navigate("/editor");
     }
+    closeMobileMenu();
+  };
+
+  /**
+   * Browser and page details are added only when the visitor clicks the link,
+   * so prerendered HTML never contains the build machine's user agent or URL.
+   */
+  const handleFeedbackClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.currentTarget.href = buildFeedbackMailto(getClientDiagnostics());
     closeMobileMenu();
   };
 
@@ -128,6 +140,29 @@ export default function Navbar() {
               </svg>
               Open Lessons
             </button>
+
+            <a
+              href={buildFeedbackMailto()}
+              onClick={handleFeedbackClick}
+              className="ml-1.5 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-150 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
+              title="Share feedback or request a new feature"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                />
+              </svg>
+              Feedback &amp; Ideas
+            </a>
           </div>
 
           <div className="flex items-center gap-1 lg:hidden">
@@ -209,6 +244,28 @@ export default function Navbar() {
             >
               Open Lessons
             </button>
+            <a
+              href={buildFeedbackMailto()}
+              onClick={handleFeedbackClick}
+              className="flex w-full items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-left text-sm font-medium text-slate-700 transition-colors duration-150 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-300"
+              title="Share feedback or request a new feature"
+            >
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
+                />
+              </svg>
+              Feedback &amp; Ideas
+            </a>
           </div>
         )}
       </div>

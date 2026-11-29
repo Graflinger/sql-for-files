@@ -3,27 +3,14 @@ import { Link } from "react-router-dom";
 
 import Navbar from "../Navbar/Navbar";
 import FooterThemeSwitcher from "../Theme/FooterThemeSwitcher";
+import {
+  CONTACT_EMAIL,
+  buildFeedbackMailto,
+  getClientDiagnostics,
+} from "../../utils/feedback";
 
 interface LayoutProps {
   children: ReactNode;
-}
-
-const FEEDBACK_EMAIL = "info@sqlforfiles.app";
-
-/** Build the feedback mailto link; optional diagnostics are appended to the body. */
-function buildFeedbackMailto(diagnostics = ""): string {
-  const body = `Hi,
-
-I'd like to share feedback about SQL for Files:
-
-[Please describe your feedback, suggestions, or issues here]
-
----
-${diagnostics}`;
-
-  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(
-    "SQL for Files - Feedback"
-  )}&body=${encodeURIComponent(body)}`;
 }
 
 /**
@@ -37,9 +24,7 @@ export default function Layout({ children }: LayoutProps) {
    * so prerendered HTML never contains the build machine's user agent or URL.
    */
   const handleFeedbackClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.currentTarget.href = buildFeedbackMailto(
-      `Browser: ${navigator.userAgent}\nPage: ${window.location.href}\n`
-    );
+    event.currentTarget.href = buildFeedbackMailto(getClientDiagnostics());
   };
 
   return (
@@ -93,7 +78,7 @@ export default function Layout({ children }: LayoutProps) {
             </Link>
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a
-              href={`mailto:${FEEDBACK_EMAIL}`}
+              href={`mailto:${CONTACT_EMAIL}`}
               className="transition-colors hover:text-slate-700 dark:hover:text-slate-200"
             >
               Contact
