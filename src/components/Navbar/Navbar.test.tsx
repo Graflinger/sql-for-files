@@ -101,4 +101,42 @@ describe("Navbar", () => {
     const brandLink = screen.getByText("SQL for Files").closest("a");
     expect(brandLink?.getAttribute("href")).toBe("/");
   });
+
+  it("renders a feedback and feature request button using the contact email", () => {
+    renderNavbar();
+    const feedbackButton = screen.getByRole("link", { name: "Feedback & Ideas" });
+    expect(feedbackButton).toBeInTheDocument();
+
+    const href = feedbackButton.getAttribute("href") ?? "";
+    expect(href).toContain("mailto:info@sqlforfiles.app");
+    expect(decodeURIComponent(href)).toContain("Feedback & Feature Request");
+  });
+
+  it("appends browser diagnostics to the feedback button only when clicked", async () => {
+    const user = userEvent.setup();
+    renderNavbar();
+
+    const feedbackButton = screen.getByRole("link", { name: "Feedback & Ideas" });
+    const initialHref = decodeURIComponent(feedbackButton.getAttribute("href") ?? "");
+    expect(initialHref).not.toContain(navigator.userAgent);
+    expect(initialHref).not.toContain("Browser:");
+
+    feedbackButton.addEventListener("click", (event) => event.preventDefault());
+    await user.click(feedbackButton);
+
+    expect(decodeURIComponent(feedbackButton.getAttribute("href") ?? "")).toContain(
+      `Browser: ${navigator.userAgent}`
+    );
+  });
+
+  it("renders the feedback and feature request button in the mobile menu", async () => {
+    const user = userEvent.setup();
+    renderNavbar();
+
+    await user.click(screen.getByLabelText("Toggle menu"));
+
+    const feedbackButtons = screen.getAllByRole("link", { name: "Feedback & Ideas" });
+    expect(feedbackButtons).toHaveLength(2);
+    expect(feedbackButtons[1].getAttribute("href")).toContain("mailto:info@sqlforfiles.app");
+  });
 });
