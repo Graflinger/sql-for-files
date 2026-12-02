@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { ThemeProvider } from "../../contexts/ThemeContext";
 import SQLEditor from "./SQLEditor";
 
+vi.mock("./monacoSetup", () => ({}));
+
 vi.mock("@monaco-editor/react", () => ({
   default: ({
     value,

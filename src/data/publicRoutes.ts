@@ -6,10 +6,12 @@ import { canonicalUrl, SITE_URL } from "../utils/siteUrl";
 export { SITE_URL };
 /** Last content change for static pages that did not change in the SEO/Learn SQL update. */
 export const STATIC_CONTENT_LASTMOD = "2026-05-03";
-/** Last content change for the homepage, editor, docs, guide index, and legal page. */
+/** Last content change for the homepage, docs, and guide index. */
 export const SITE_UPDATE_LASTMOD = "2026-10-29";
 /** Last content change for /learn-sql and every lesson page. */
 export const LEARN_SQL_LASTMOD = "2026-10-29";
+/** Last content change for the self-hosted editor, privacy policy, and legal notice. */
+export const PRIVACY_LEGAL_LASTMOD = "2026-12-01";
 
 export interface PublicRoute {
   path: string;
@@ -31,7 +33,7 @@ export const staticRoutes: PublicRoute[] = [
     path: "/editor",
     changefreq: "monthly",
     priority: "0.9",
-    lastmod: SITE_UPDATE_LASTMOD,
+    lastmod: PRIVACY_LEGAL_LASTMOD,
   },
   {
     path: "/docs",
@@ -91,13 +93,13 @@ export const staticRoutes: PublicRoute[] = [
     path: "/privacy",
     changefreq: "yearly",
     priority: "0.3",
-    lastmod: STATIC_CONTENT_LASTMOD,
+    lastmod: PRIVACY_LEGAL_LASTMOD,
   },
   {
     path: "/legal",
     changefreq: "yearly",
     priority: "0.3",
-    lastmod: SITE_UPDATE_LASTMOD,
+    lastmod: PRIVACY_LEGAL_LASTMOD,
   },
 ];
 

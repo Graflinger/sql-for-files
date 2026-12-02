@@ -68,8 +68,8 @@ The old GitHub Pages deployment (`VITE_BASE_PATH=/sql-for-files/`) is legacy; `p
 
 ## Tech Stack
 
-Vite 7, React 19, TypeScript 5.9 (strict), DuckDB-WASM 1.33 (via `duckdb-wasm-kit`),
-Monaco Editor, Tailwind CSS 4 (PostCSS plugin), IndexedDB (`idb-keyval`), JSZip,
+Vite 7, React 19, TypeScript 5.9 (strict), DuckDB-WASM 1.33 (self-hosted),
+Monaco Editor (self-hosted), Tailwind CSS 4 (PostCSS plugin), IndexedDB (`idb-keyval`), JSZip,
 React Router DOM 7, Apache Arrow 21.
 
 ## Project Structure

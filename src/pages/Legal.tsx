@@ -120,20 +120,37 @@ export default function Legal() {
               Copyright
             </h3>
             <p className="text-slate-700 mb-3">
-              The content and works created by the site operators on these pages
-              are subject to German copyright law. The reproduction, editing,
-              distribution, and any kind of exploitation outside the limits of
-              copyright law require the written consent of the respective author
-              or creator.
+              The SQL for Files web application may be used freely for both{" "}
+              <strong>personal and commercial</strong> purposes.
+            </p>
+            <p className="text-slate-700 mb-3">
+              The source code of SQL for Files is open source and licensed under
+              the{" "}
+              <a
+                href="https://github.com/graflinger/sql-for-files/blob/main/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-700"
+              >
+                GNU Affero General Public License v3.0 (GNU AGPL v3)
+              </a>
+              . The full source code and license terms are available in the{" "}
+              <a
+                href="https://github.com/graflinger/sql-for-files"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-700"
+              >
+                GitHub repository
+              </a>
+              .
             </p>
             <p className="text-slate-700">
-              Downloads and copies of this site are only permitted for private,
-              non-commercial use. Insofar as the content on this site was not
-              created by the operator, the copyrights of third parties are
-              respected. In particular, third-party content is marked as such.
-              Should you nevertheless become aware of a copyright infringement,
-              please inform us accordingly. Upon becoming aware of legal
-              violations, we will remove such content immediately.
+              Third-party content and open-source libraries used by this site
+              remain subject to their respective copyrights and licenses. Should
+              you become aware of a copyright infringement, please inform us
+              accordingly. Upon becoming aware of legal violations, we will
+              remove such content immediately.
             </p>
           </div>
 
@@ -213,7 +230,7 @@ export default function Legal() {
           {/* Last Updated */}
           <section className="mb-4">
             <p className="text-slate-600 text-sm">
-              <strong>Last Updated:</strong> January 9, 2026
+              <strong>Last Updated:</strong> December 1, 2026
             </p>
           </section>
           </div>

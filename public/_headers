@@ -12,3 +12,7 @@ https://:version.:project.pages.dev/*
 # Vite emits content-hashed file names into /assets, so browsers can cache them long-term.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Self-hosted versioned vendor assets (DuckDB-WASM workers, gzipped WASM, extensions).
+/vendor/*
+  Cache-Control: public, max-age=31536000, immutable

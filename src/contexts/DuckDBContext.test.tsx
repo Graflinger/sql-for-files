@@ -3,10 +3,9 @@ import { render, screen, act, waitFor } from "@testing-library/react";
 
 import { DuckDBProvider, useDuckDBContext } from "./DuckDBContext";
 
-// Mock duckdb-wasm-kit
-vi.mock("duckdb-wasm-kit", () => ({
-  initializeDuckDb: vi.fn(),
-  getDuckDB: vi.fn(),
+// Mock self-hosted DuckDB initializer
+vi.mock("../utils/duckdbInit", () => ({
+  getSelfHostedDuckDB: vi.fn(),
 }));
 
 // Mock databasePersistence
@@ -15,14 +14,13 @@ vi.mock("../utils/databasePersistence", () => ({
   saveAllTablesToIndexedDB: vi.fn(),
 }));
 
-import { initializeDuckDb, getDuckDB } from "duckdb-wasm-kit";
+import { getSelfHostedDuckDB } from "../utils/duckdbInit";
 import {
   restoreDatabaseFromIndexedDB,
   saveAllTablesToIndexedDB,
 } from "../utils/databasePersistence";
 
-const mockInitializeDuckDb = initializeDuckDb as ReturnType<typeof vi.fn>;
-const mockGetDuckDB = getDuckDB as ReturnType<typeof vi.fn>;
+const mockGetSelfHostedDuckDB = getSelfHostedDuckDB as ReturnType<typeof vi.fn>;
 const mockRestore = restoreDatabaseFromIndexedDB as ReturnType<typeof vi.fn>;
 const mockSaveAll = saveAllTablesToIndexedDB as ReturnType<typeof vi.fn>;
 
@@ -62,8 +60,7 @@ describe("DuckDBContext", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockDb = createMockDb();
-    mockInitializeDuckDb.mockResolvedValue(undefined);
-    mockGetDuckDB.mockResolvedValue(mockDb);
+    mockGetSelfHostedDuckDB.mockResolvedValue(mockDb);
     mockRestore.mockResolvedValue({ restoredCount: 0, tableNames: [] });
   });
 
@@ -86,7 +83,7 @@ describe("DuckDBContext", () => {
   });
 
   it("sets error when initialization fails", async () => {
-    mockInitializeDuckDb.mockRejectedValue(new Error("WASM load failed"));
+    mockGetSelfHostedDuckDB.mockRejectedValue(new Error("WASM load failed"));
 
     render(
       <DuckDBProvider>

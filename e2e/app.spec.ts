@@ -29,11 +29,16 @@ test.describe("Navigation", () => {
   test("navigates to privacy page", async ({ page }) => {
     await page.goto("/privacy");
     await expect(page.locator("body")).toContainText(/privacy/i);
+    await expect(page.locator("body")).toContainText("December 1, 2026");
   });
 
   test("navigates to legal page", async ({ page }) => {
     await page.goto("/legal");
     await expect(page.locator("body")).toContainText(/legal/i);
+    await expect(page.locator("body")).toContainText(/personal and commercial/i);
+    await expect(page.locator("body")).toContainText(/GNU AGPL v3/i);
+    await expect(page.locator("body")).not.toContainText(/private, non-commercial use/i);
+    await expect(page.locator("body")).toContainText("December 1, 2026");
   });
 });
 
@@ -145,5 +150,92 @@ test.describe("SQL Editor - DuckDB Integration", () => {
     await expect(page.locator("th", { hasText: "result" }).first()).toBeVisible({ timeout: 15000 });
     // Verify the query completed with 1 row
     await expect(page.getByText(/1 row/i).first()).toBeVisible({ timeout: 15000 });
+  });
+});
+
+test.describe("Privacy - Zero Third-Party Runtime Requests", () => {
+  test("editor load, CSV/JSON/Parquet import, and SQL queries only contact same-origin", async ({ page, context }) => {
+    const externalRequests: string[] = [];
+    const vendorRequests: string[] = [];
+    const allHttpRequests: Array<{ url: string; postData: string | null }> = [];
+    const allowedOrigin = new URL("http://localhost:5173").origin;
+
+    // Listen on the BrowserContext so Web Worker fetches (DuckDB WASM + extensions) are captured too.
+    context.on("request", (request) => {
+      const url = request.url();
+      if (url.startsWith("blob:") || url.startsWith("data:")) {
+        return;
+      }
+      const parsed = new URL(url);
+      if (parsed.origin !== allowedOrigin) {
+        externalRequests.push(url);
+      }
+      if (parsed.pathname.includes("/vendor/duckdb-")) {
+        vendorRequests.push(parsed.pathname);
+      }
+      allHttpRequests.push({ url, postData: request.postData() });
+    });
+
+    await page.goto("/editor");
+    const runButton = page.getByLabel("Run SQL query").first();
+    await expect(runButton).toBeVisible({ timeout: 30000 });
+    await expect(runButton).toBeEnabled({ timeout: 30000 });
+
+    const runQuery = async (sql: string) => {
+      await page.evaluate((sqlText) => {
+        // @ts-expect-error — monaco is exposed globally by monacoSetup
+        const models = window.monaco.editor.getModels();
+        models[0].setValue(sqlText);
+      }, sql);
+      await runButton.click();
+    };
+
+    // 1. Upload CSV and query
+    const fileInput = page.locator('input[type="file"]').first();
+    await fileInput.setInputFiles(path.join(FIXTURE_DIR, "sample.csv"));
+    await expect(page.getByText("sample", { exact: true })).toBeVisible({ timeout: 15000 });
+
+    // 2. Upload JSON (triggers json.duckdb_extension.wasm) and query
+    await fileInput.setInputFiles(path.join(FIXTURE_DIR, "records.json"));
+    await expect(page.getByText("records", { exact: true })).toBeVisible({ timeout: 15000 });
+    const secretQuery = "SELECT secret_code, CURRENT_TIMESTAMP AS ts FROM records WHERE secret_code = 'ALPHA-PRIVATE-991';";
+    await runQuery(secretQuery);
+    await expect(page.getByText("ALPHA-PRIVATE-991").first()).toBeVisible({ timeout: 15000 });
+
+    // 3. Export Parquet backup and re-import (triggers parquet.duckdb_extension.wasm)
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByLabel("Export database").click();
+    const download = await downloadPromise;
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+
+    await page.getByLabel("Drop all tables").click();
+    await page.getByRole("button", { name: "Drop All" }).click();
+    await expect(page.getByText("No tables yet")).toBeVisible({ timeout: 15000 });
+
+    const importInput = page.locator('input[accept=".zip"]').first();
+    await importInput.setInputFiles(downloadPath!);
+    await page.getByRole("button", { name: "Import", exact: true }).click();
+    await expect(page.getByText("records", { exact: true })).toBeVisible({ timeout: 15000 });
+
+    // Verify ZERO third-party requests occurred (no cdn.jsdelivr.net, no extensions.duckdb.org)
+    expect(externalRequests).toEqual([]);
+
+    // Confirm DuckDB worker, gzipped WASM, and extensions were actually served from same-origin /vendor/
+    expect(vendorRequests.some((p) => p.endsWith(".worker.js"))).toBe(true);
+    expect(vendorRequests.some((p) => p.endsWith(".wasm.gz"))).toBe(true);
+    expect(vendorRequests.some((p) => p.endsWith("/parquet.duckdb_extension.wasm"))).toBe(true);
+    expect(vendorRequests.some((p) => p.endsWith("/json.duckdb_extension.wasm"))).toBe(true);
+
+    // Verify no user filenames, file contents, or SQL queries leaked into any HTTP request
+    const sensitiveTokens = ["sample.csv", "records.json", "ALPHA-PRIVATE-991", "BETA-PRIVATE-992", "secret_code"];
+    for (const req of allHttpRequests) {
+      for (const token of sensitiveTokens) {
+        expect(req.url).not.toContain(token);
+        if (req.postData) {
+          expect(req.postData).not.toContain(token);
+        }
+      }
+    }
   });
 });
