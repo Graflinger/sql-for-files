@@ -373,7 +373,7 @@ export default function Privacy() {
           {/* Last Updated */}
           <section className="mb-4">
             <p className="text-slate-600 text-sm">
-              <strong>Last Updated:</strong> January 9, 2026
+              <strong>Last Updated:</strong> December 1, 2026
             </p>
           </section>
           </div>

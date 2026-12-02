@@ -1,0 +1,4 @@
+[
+  { "id": 1, "secret_code": "ALPHA-PRIVATE-991", "amount": 42.5 },
+  { "id": 2, "secret_code": "BETA-PRIVATE-992", "amount": 99.0 }
+]

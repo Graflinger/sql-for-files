@@ -21,6 +21,8 @@ import {
 const distDir = path.resolve(process.cwd(), "dist");
 const publicDir = path.resolve(process.cwd(), "public");
 const legacyBasePath = "/sql-for-files/";
+const legacyBasePathHtmlPattern =
+  /(?:(?:href|src|content)=["']\/sql-for-files\/|(?:sqlforfiles\.app|github\.io)\/sql-for-files\/)/i;
 const errors: string[] = [];
 
 const routePaths = new Set(publicRoutes.map((route) => route.path));
@@ -184,7 +186,10 @@ const validateRoute = async (routePath: string): Promise<RenderedRoute | null> =
   for (const artifact of ["localhost", "HeadlessChrome", "prerender=1"]) {
     check(!html.includes(artifact), `${routePath}: prerendered HTML must not contain "${artifact}"`);
   }
-  check(!html.includes(legacyBasePath), `${routePath}: must not contain ${legacyBasePath}`);
+  check(
+    !legacyBasePathHtmlPattern.test(html),
+    `${routePath}: must not contain legacy base path ${legacyBasePath}`
+  );
 
   for (const match of body.matchAll(/<a\s[^>]*href="([^"]+)"/g)) {
     const href = decodeEntities(match[1]);

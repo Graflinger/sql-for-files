@@ -40,6 +40,7 @@ const contentTypes: Record<string, string> = {
   ".ico": "image/x-icon",
   ".map": "application/json",
   ".wasm": "application/wasm",
+  ".gz": "application/gzip",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
 };
