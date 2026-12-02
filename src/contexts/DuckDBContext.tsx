@@ -8,6 +8,7 @@ import {
   saveAllTablesToIndexedDB,
 } from '../utils/databasePersistence';
 import { withDuckDBConnection } from '../utils/duckdb';
+import { getSelfHostedDuckDB } from '../utils/duckdbInit';
 
 // Define the shape of our context data
 interface DuckDBContextType {
@@ -55,16 +56,11 @@ export function DuckDBProvider({ children, enabled = true }: DuckDBProviderProps
 
     async function init() {
       try {
-        const { getDuckDB, initializeDuckDb } = await import("duckdb-wasm-kit");
-
-        // Step 1: Initialize DuckDB-WASM (downloads and loads the WASM bundle)
-        await initializeDuckDb();
-
-        // Step 2: Get the database instance
-        const dbInstance = await getDuckDB();
+        // Step 1: Initialize self-hosted DuckDB-WASM (local worker, WASM, and extensions)
+        const dbInstance = await getSelfHostedDuckDB();
         setDb(dbInstance);
 
-        // Step 3: Restore persisted tables from IndexedDB (before refreshing sidebar)
+        // Step 2: Restore persisted tables from IndexedDB (before refreshing sidebar)
         try {
           const { restoredCount, tableNames: restoredNames } =
             await restoreDatabaseFromIndexedDB(dbInstance);

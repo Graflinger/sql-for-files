@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import Editor from "@monaco-editor/react";
+import "./monacoSetup";
 
 import { useDuckDBContext } from "../../contexts/DuckDBContext";
 import { useTheme } from "../../contexts/ThemeContextDef";
